@@ -2,7 +2,21 @@
 
 HTML5, CSS3, and separate vanilla JavaScript. No framework, package install, or build is needed.
 
-## Run
+## Run (Django backend + MySQL)
+
+The frontend is served by Django, backed by a MySQL database (menu, users, transactions).
+See docs/backend-integration.md for the Django/frontend wiring and docs/mysql-integration.md
+for setting up MySQL in Workbench and connecting Django to it.
+
+    pip install -r requirements.txt
+    # create/import the database — see docs/mysql-integration.md — then:
+    python manage.py migrate --fake-initial   # or just `migrate` if you skipped the .sql import
+    python manage.py runserver --noreload
+
+Open http://127.0.0.1:8000/. The older instructions below (Live Server, browser-local
+simulation, in-memory storage) are superseded.
+
+## Run (previous static simulation)
 
 In VS Code, open the project root index.html with Live Server. The entry point is the actual login interface. Use the public demo credentials:
 

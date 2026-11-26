@@ -135,6 +135,12 @@
   }
   function orderTypeValue(value){orderType=value;persist();}
   const announce=text=>{status.textContent=text;};
+  function showTotals(t) {
+    summary.textContent=t.count===0?'0 items':`${t.count} ${t.count===1?'item':'items'} · ${t.lines} ${t.lines===1?'line':'lines'}`;
+    document.querySelector('[data-subtotal]').textContent=money(t.subtotal);
+    document.querySelector('[data-discount-amount]').textContent=t.discount?'−'+money(t.discount):money(0);
+    document.querySelector('[data-total]').textContent=money(t.total);
+  }
   function renderOrder() {
     const oldScroll=cartRegion.scrollTop;
     const active=document.activeElement;
@@ -151,11 +157,7 @@
     inlineActions.hidden=!draft;
     addMealButton.disabled=!draft||!validDraft(draft);
     addMealButton.textContent=draft?.editKey?'Save Meal':'Add Meal';
-    const t=totals(cart,discountToggle.checked);
-    summary.textContent=t.count===0?'0 items':`${t.count} ${t.count===1?'item':'items'} · ${t.lines} ${t.lines===1?'line':'lines'}`;
-    document.querySelector('[data-subtotal]').textContent=money(t.subtotal);
-    document.querySelector('[data-discount-amount]').textContent=t.discount?'−'+money(t.discount):money(0);
-    document.querySelector('[data-total]').textContent=money(t.total);
+    showTotals(totals(cart,discountToggle.checked)); // instant placeholder; Django's figures replace it (see bayleaf:order-synced)
     sampleDiscount.hidden=!discountToggle.checked;
     paymentButton.disabled=!cart.length;
     paymentButton.querySelector('img').src=p+'assets/icons/'+ICONS[cart.length?'arrow':'arrowDisabled'];
@@ -250,7 +252,10 @@
       if(!persistent){announce('This is a development preview. Use the live Cashier interface to pay.');return;}
       if(draft){announce('Finish or cancel the meal selection before payment.');const message=document.querySelector('[data-phase-message]');message.hidden=false;message.textContent='Finish or cancel the meal selection before payment.';return;}
       persist();
-      if(window.BayleafDemo.storageAvailable())window.BayleafDemo.go('cashier/payment.html');
+      demo.flushOrder().then(saved=>{
+        if(saved)demo.go('cashier/payment.html');
+        else{const message=document.querySelector('[data-phase-message]');message.hidden=false;message.textContent='The order could not be saved. Please review it and try again.';}
+      });
     }
   });
   app.addEventListener('change',event=>{
@@ -265,7 +270,9 @@
   menuScroll.addEventListener('scroll',updateScrollThumb,{passive:true});
   window.addEventListener('resize',updateScrollThumb);
   document.querySelector('[data-clear-cart]')?.addEventListener('click',()=>{
-    cart=[];draft=null;discountToggle.checked=false;variantMenu.open=false;renderOrder();announce('Order cleared.');
+    cart=[];draft=null;discountToggle.checked=false;variantMenu.open=false;
+    if(persistent)demo.clearOrder();
+    renderOrder();announce('Order cleared.');
   });
   document.addEventListener('click',event=>{if(!variantMenu.contains(event.target))variantMenu.open=false;});
   variantMenu.addEventListener('keydown',event=>{if(event.key==='Escape'){variantMenu.open=false;variantMenu.querySelector('summary').focus();}});
@@ -325,6 +332,16 @@
     }
     updateHeaderClock();setInterval(updateHeaderClock,60000);window.addEventListener('focus',updateHeaderClock);
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updateHeaderClock();});
+  }
+  if(persistent){
+    // Show the totals and line subtotals calculated by Django (POST /api/order/).
+    window.addEventListener('bayleaf:order-synced',event=>{
+      const result=event.detail;if(!result?.totals)return;
+      showTotals(result.totals);
+      const lines=cartRegion.querySelectorAll('.cart-line');
+      if(!draft&&lines.length===result.lines.length)lines.forEach((node,i)=>{node.querySelector('.line-subtotal').textContent=money(result.lines[i].subtotal);});
+    });
+    window.addEventListener('bayleaf:order-error',event=>announce(event.detail.message));
   }
   updateScrollThumb();
 })();

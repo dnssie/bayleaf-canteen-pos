@@ -77,7 +77,7 @@
     });
     search.addEventListener('input',filter);category.addEventListener('change',filter);
     window.addEventListener('bayleaf:catalog-changed',()=>refresh().catch(error=>message(error.message,true)));
-    window.addEventListener('storage',event=>{if(event.key===window.BayleafCatalogData.key||event.key===null)refresh().catch(error=>message(error.message,true));});
+    
     try{await refresh();}catch(error){$('[data-menu-rows]').innerHTML='';$('[data-add-item]').disabled=true;throw error;}
   }
   async function transactions(){
@@ -99,7 +99,7 @@
     });
     search.addEventListener('input',filter);date.addEventListener('change',()=>{if(date.value&&!data.validDay(date.value))return;selection=date.value?{kind:'date',start:date.value}:{kind:'all'};filter();});
     $('[data-clear-filters]').addEventListener('click',()=>{search.value='';selection={kind:'all'};filter();});
-    window.addEventListener('storage',event=>{if(event.key==='bayleaf.demo.transactions.v1'||event.key===null)data.listTransactions().then(v=>{records=v;filter();}).catch(error=>message(error.message,true));});filter();
+    window.addEventListener('bayleaf:data-changed',()=>{data.listTransactions().then(v=>{records=v;filter();}).catch(error=>message(error.message,true));});filter();
   }
   async function details(){
     const params=new URLSearchParams(location.search),id=params.get('id'),view=id?await data.getTransaction(id):null;
@@ -123,7 +123,7 @@
     date.addEventListener('change',()=>{let value=date.value;if(period==='monthly')value+='-01';if(!data.validDay(value)){date.value=period==='monthly'?anchor.slice(0,7):anchor;message('Choose a valid report date.',true);return;}anchor=value;refresh().catch(fail);});
     $('[data-export-csv]').addEventListener('click',()=>{if(!view)return;const text=data.csv(view),url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8;'})),link=document.createElement('a');link.href=url;link.download='bayleaf-sales-'+period+'-'+view.start+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);message('CSV exported for '+view.label+'.');});
     $('[data-export-csv]').disabled=true;await refresh();
-    window.addEventListener('storage',event=>{if(event.key==='bayleaf.demo.transactions.v1'||event.key===null)refresh().catch(fail);});
+    window.addEventListener('bayleaf:data-changed',()=>{refresh().catch(fail);});
   }
   async function dashboard(){
     const date=$('[data-admin-date]'),period=$('[data-dashboard-period]'),wrapper=date.closest('.admin-date'),params=new URLSearchParams(location.search);
@@ -144,7 +144,7 @@
     wrapper.addEventListener('datefilterchange',event=>{const next=event.detail;if(next.kind==='preset'){custom=null;period.value=next.period;date.value=today;}else if(next.kind==='range'){custom={start:next.start,end:next.end};}else{custom=null;period.value='daily';date.value=next.start;}customOption();refresh().catch(error=>message(error.message,true));});
     date.addEventListener('change',()=>{custom=null;if(period.value==='custom')period.value='daily';customOption();refresh().catch(error=>message(error.message,true));});
     period.addEventListener('change',()=>{custom=null;date.value=today;customOption();refresh().catch(error=>message(error.message,true));});
-    window.addEventListener('storage',event=>{if(event.key==='bayleaf.demo.transactions.v1'||event.key===null)refresh().catch(error=>message(error.message,true));});await refresh();
+    window.addEventListener('bayleaf:data-changed',()=>{refresh().catch(error=>message(error.message,true));});await refresh();
   }
   (async()=>{try{if(screen==='menu')await menu();else if(screen==='transactions')await transactions();else if(screen==='transaction-details')await details();else if(screen==='dashboard')await dashboard();else await report();}catch(error){
     if(screen==='transaction-details'){$('.payment-columns').hidden=true;$('.receipt-actions').hidden=true;}

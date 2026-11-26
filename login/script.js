@@ -1,12 +1,10 @@
-/* Simulated frontend sign-in. Public demo values; not secure backend authentication. */
+/* Login form. Credentials are verified by Django (POST /api/login/). */
 'use strict';
 const form = document.querySelector('.login-form');
 if (form) {
   const user = document.getElementById('username');
   const password = document.getElementById('password');
   const role = form.dataset.role;
-  const demoUsername = role === 'admin' ? 'ana.reyes' : 'mia.santos';
-  const demoPassword = 'BayleafDemo1!';
   const messages = {
     'incorrect-username': 'Username not found. Please check your username.',
     'incorrect-password': 'Incorrect password. Please try again.',
@@ -38,25 +36,28 @@ if (form) {
       password.setAttribute('aria-describedby', target + '-feedback');
     }
   }
-  form.addEventListener('submit', event => {
+  let submitting=false;
+  form.addEventListener('submit', async event => {
     event.preventDefault();
+    if (submitting) return;
     const userValue = user.value.trim();
     const passValue = password.value;
     if (!userValue || !passValue) { showState('empty-fields'); return; }
-    const knownUser = userValue === demoUsername;
-    const knownPassword = passValue === demoPassword;
-    if (knownUser && knownPassword) {
-      if (!window.BayleafDemo.login(role)) {
+    submitting = true;
+    try {
+      // Django checks the credentials and starts the session (POST /api/login/).
+      await window.BayleafDemo.signIn(role, userValue, passValue);
+      window.BayleafDemo.home(role);
+    } catch (error) {
+      const state = error.data && error.data.state;
+      if (messages[state]) showState(state);
+      else {
         showState('default');
         const feedback=document.getElementById('form-feedback');
         feedback.hidden=false;
-        feedback.textContent='Unable to sign in. Please try again or contact the administrator.';
-        return;
+        feedback.textContent=error.message||'Unable to sign in. Please try again or contact the administrator.';
       }
-      window.BayleafDemo.home(role);
-      return;
-    }
-    showState(!knownUser && !knownPassword ? 'invalid-credentials' : !knownUser ? 'incorrect-username' : 'incorrect-password');
+    } finally { submitting = false; }
   });
   form.addEventListener('input', event => {
     if (event.target === user || event.target === password) showState('default');
