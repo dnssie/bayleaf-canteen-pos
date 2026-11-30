@@ -113,42 +113,92 @@
     $('[data-print]').addEventListener('click',()=>window.print());
     const from=params.get('from'),date=params.get('date'),start=params.get('start'),end=params.get('end');const rangeQuery=data.validDay(start)&&data.validDay(end)&&end>=start?'?start='+start+'&end='+end:params.get('all')==='1'?'?all=1':'';if(['reports','reports-weekly','reports-monthly','dashboard'].includes(from)){$('[data-details-back]').href=from+'.html'+(rangeQuery||(data.validDay(date)?'?date='+date:''));$('[data-details-back]').lastChild.textContent=from==='dashboard'?'Back to Dashboard':'Back to sales report';}else if(rangeQuery||data.validDay(date))$('[data-details-back]').href='transactions.html'+(rangeQuery||'?date='+date);
   }
+  // Each screen owns its request counter. Only its newest request may update the display.
+  function salesLoader(){
+    let generation=0;
+    return async function load(fetchView,render){
+      const request=++generation;
+      set('[data-metric],[data-gross],[data-discounts],[data-net]','—');
+      message('Loading sales…');
+      try{
+        const view=await fetchView();
+        if(request!==generation)return;
+        render(view);
+        $('[data-admin-message]').hidden=true;
+      }catch(error){
+        if(request===generation)message('Sales unavailable. '+error.message,true);
+      }
+    };
+  }
   async function report(){
     const period=screen==='reports-weekly'?'weekly':screen==='reports-monthly'?'monthly':'daily',date=$('[data-admin-date]'),requested=new URLSearchParams(location.search).get('date');
-    let anchor=data.validDay(requested)?requested:today,view=null,generation=0;
+    let anchor=data.validDay(requested)?requested:today,view=null;
+    const load=salesLoader();
     if(period==='monthly'){date.type='month';date.value=anchor.slice(0,7);}else date.value=anchor;
     const wrapper=date.closest('.admin-date'),picker=window.BayleafDates.create(wrapper,{today,mode:period==='monthly'?'month':period==='weekly'?'week':'date',title:period==='monthly'?'Choose reporting month':period==='weekly'?'Choose reporting week':'Choose report date',help:period==='weekly'?'Choose a day in the existing Sunday–Saturday reporting week. Arrow keys move; Escape closes.':undefined,reset:period,resetLabel:period==='daily'?'Reset to today':period==='weekly'?'Reset to this week':'Reset to this month',presets:[{value:period,label:period==='daily'?'Today':period==='weekly'?'This week':'This month'}]});
     wrapper.addEventListener('datefilterchange',event=>{const selected=event.detail.kind==='preset'?today:event.detail.start;date.value=period==='monthly'?selected.slice(0,7):selected;date.dispatchEvent(new Event('change',{bubbles:true}));});
-    async function refresh(){const seq=++generation;view=null;$('[data-export-csv]').disabled=true;const next=await data.report(period,anchor);if(seq!==generation)return;view=next;metrics(view);set('[data-date-label]',view.label);picker.set({kind:period==='monthly'?'month':'date',start:anchor,end:anchor});all('[data-report-period]').forEach(a=>{const p=a.dataset.reportPeriod;a.href=(p==='daily'?'reports':'reports-'+p)+'.html?date='+anchor;});
-      if(period==='daily'){set('[data-report-heading]','Sales summary · '+view.label);drawTransactions(view.transactions,'reports',anchor);}else{drawBars($('[data-report-bars]'),view);set('[data-report-context]',view.count+' transactions paid in cash · '+view.label);}
-      $('[data-export-csv]').disabled=false;
+    function refresh(){
+      view=null;
+      $('[data-export-csv]').disabled=true;
+      set('[data-report-heading]','Sales summary');
+      set('[data-report-context]','');
+      all('[data-transaction-rows],[data-report-bars]').forEach(node=>node.replaceChildren());
+      if(period==='daily')$('[data-transaction-empty]').hidden=true;
+      set('[data-date-label]',data.range(period,anchor).label);
+      picker.set({kind:period==='monthly'?'month':'date',start:anchor,end:anchor});
+      all('[data-report-period]').forEach(a=>{const p=a.dataset.reportPeriod;a.href=(p==='daily'?'reports':'reports-'+p)+'.html?date='+anchor;});
+      return load(()=>data.report(period,anchor),result=>{
+        view=result;
+        metrics(view);
+        if(period==='daily'){
+          set('[data-report-heading]','Sales summary · '+view.label);
+          drawTransactions(view.transactions,'reports',anchor);
+        }else{
+          drawBars($('[data-report-bars]'),view);
+          set('[data-report-context]',view.count+' transactions paid in cash · '+view.label);
+        }
+        $('[data-export-csv]').disabled=false;
+      });
     }
-    function fail(error){view=null;$('[data-export-csv]').disabled=true;all('[data-metric],[data-gross],[data-net],[data-discounts]').forEach(n=>n.textContent='—');all('[data-transaction-rows],[data-report-bars]').forEach(n=>n.innerHTML='');set('[data-report-context]','Report data unavailable');message(error.message,true);}
-    date.addEventListener('change',()=>{let value=date.value;if(period==='monthly')value+='-01';if(!data.validDay(value)){date.value=period==='monthly'?anchor.slice(0,7):anchor;message('Choose a valid report date.',true);return;}anchor=value;refresh().catch(fail);});
+    date.addEventListener('change',()=>{let value=date.value;if(period==='monthly')value+='-01';if(!data.validDay(value)){date.value=period==='monthly'?anchor.slice(0,7):anchor;message('Choose a valid report date.',true);return;}anchor=value;refresh();});
     $('[data-export-csv]').addEventListener('click',()=>{if(!view)return;const text=data.csv(view),url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8;'})),link=document.createElement('a');link.href=url;link.download='bayleaf-sales-'+period+'-'+view.start+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);message('CSV exported for '+view.label+'.');});
-    $('[data-export-csv]').disabled=true;await refresh();
-    window.addEventListener('bayleaf:data-changed',()=>{refresh().catch(fail);});
+    window.addEventListener('bayleaf:data-changed',refresh);
+    await refresh();
   }
   async function dashboard(){
     const date=$('[data-admin-date]'),period=$('[data-dashboard-period]'),wrapper=date.closest('.admin-date'),params=new URLSearchParams(location.search);
     date.value=data.validDay(params.get('date'))?params.get('date'):today;
     let custom=data.validDay(params.get('start'))&&data.validDay(params.get('end'))&&params.get('end')>=params.get('start')?{start:params.get('start'),end:params.get('end')}:null;
-    const chartEmpty=$('[data-dashboard-chart]').innerHTML,recentEmpty=$('[data-dashboard-recent]').innerHTML;let generation=0;
+    const chartEmpty=$('[data-dashboard-chart]').innerHTML,recentEmpty=$('[data-dashboard-recent]').innerHTML;
+    const load=salesLoader();
     const picker=window.BayleafDates.create(wrapper,{today,title:'Choose dashboard dates',allowRange:true,reset:'daily',resetLabel:'Reset to today',presets:[{value:'daily',label:'Today'},{value:'weekly',label:'This week'},{value:'monthly',label:'This month'}]});
     function customOption(){if(custom){if(!period.querySelector('[value=custom]'))period.add(new Option('Custom dates','custom'));period.value='custom';date.value=custom.start;}else period.querySelector('[value=custom]')?.remove();}
     customOption();
-    async function refresh(){
-      if(!data.validDay(date.value)){message('Choose a valid date.',true);return;}const seq=++generation,view=await data.report(custom?'custom':period.value,date.value,custom);if(seq!==generation)return;
-      $('[data-dashboard-chart]').hidden=false;$('[data-dashboard-recent]').hidden=false;metrics(view);set('[data-date-label]',view.period==='daily'?(date.value===today?'Today · ':'')+data.shortDate(date.value):view.label);
-      set('[data-dashboard-period-label]',custom?'Custom dates':period.options[period.selectedIndex].textContent);picker.set(custom?{kind:'range',...custom}:{kind:'date',start:date.value,end:date.value});
-      set('[data-metric-note="0"]',view.count?'Net sales after discounts':view.period==='daily'&&date.value===today?'No completed sales today':'No completed sales in this period');set('[data-metric-note="1"]',view.count?'Completed cash payments':view.period==='daily'&&date.value===today?'No completed transactions today':'No completed transactions in this period');set('[data-metric-note="2"]',view.count?'Average per transaction':'Available after your first sale');
-      if(!view.count){$('[data-dashboard-chart]').className='';$('[data-dashboard-chart]').innerHTML=chartEmpty;$('[data-dashboard-recent]').innerHTML=recentEmpty;}
-      else{drawBars($('[data-dashboard-chart]'),view);$('[data-dashboard-recent]').innerHTML='<section class="transactions-panel"><table class="transactions-table"><thead><tr><th>TRANSACTION NO.</th><th>DATE &amp; TIME</th><th>CASHIER</th><th>TOTAL</th><th>ACTION</th></tr></thead><tbody>'+tableRows(view.transactions.slice(0,5),'dashboard',date.value,custom?{kind:'range',...custom}:null)+'</tbody></table></section>';}
+    function refresh(){
+      const selectedPeriod=custom?'custom':period.value;
+      $('[data-dashboard-chart]').hidden=true;
+      $('[data-dashboard-recent]').hidden=true;
+      set('[data-metric-note]','');
+      set('[data-dashboard-period-label]',period.options[period.selectedIndex].textContent);
+      set('[data-date-label]','Choose date');
+      return load(()=>{
+        const range=data.range(selectedPeriod,date.value,custom);
+        set('[data-date-label]',selectedPeriod==='daily'&&date.value===today?'Today · '+range.label:range.label);
+        picker.set(custom?{kind:'range',...custom}:{kind:'date',start:date.value,end:date.value});
+        return data.report(selectedPeriod,date.value,custom);
+      },view=>{
+        $('[data-dashboard-chart]').hidden=false;
+        $('[data-dashboard-recent]').hidden=false;
+        metrics(view);
+        set('[data-metric-note="0"]',view.count?'Net sales after discounts':view.period==='daily'&&date.value===today?'No completed sales today':'No completed sales in this period');set('[data-metric-note="1"]',view.count?'Completed cash payments':view.period==='daily'&&date.value===today?'No completed transactions today':'No completed transactions in this period');set('[data-metric-note="2"]',view.count?'Average per transaction':'Available after your first sale');
+        if(!view.count){$('[data-dashboard-chart]').className='';$('[data-dashboard-chart]').innerHTML=chartEmpty;$('[data-dashboard-recent]').innerHTML=recentEmpty;}
+        else{drawBars($('[data-dashboard-chart]'),view);$('[data-dashboard-recent]').innerHTML='<section class="transactions-panel"><table class="transactions-table"><thead><tr><th>TRANSACTION NO.</th><th>DATE &amp; TIME</th><th>CASHIER</th><th>TOTAL</th><th>ACTION</th></tr></thead><tbody>'+tableRows(view.transactions.slice(0,5),'dashboard',date.value,custom?{kind:'range',...custom}:null)+'</tbody></table></section>';}
+      });
     }
-    wrapper.addEventListener('datefilterchange',event=>{const next=event.detail;if(next.kind==='preset'){custom=null;period.value=next.period;date.value=today;}else if(next.kind==='range'){custom={start:next.start,end:next.end};}else{custom=null;period.value='daily';date.value=next.start;}customOption();refresh().catch(error=>message(error.message,true));});
-    date.addEventListener('change',()=>{custom=null;if(period.value==='custom')period.value='daily';customOption();refresh().catch(error=>message(error.message,true));});
-    period.addEventListener('change',()=>{custom=null;date.value=today;customOption();refresh().catch(error=>message(error.message,true));});
-    window.addEventListener('bayleaf:data-changed',()=>{refresh().catch(error=>message(error.message,true));});await refresh();
+    wrapper.addEventListener('datefilterchange',event=>{const next=event.detail;if(next.kind==='preset'){custom=null;period.value=next.period;date.value=today;}else if(next.kind==='range'){custom={start:next.start,end:next.end};}else{custom=null;period.value='daily';date.value=next.start;}customOption();refresh();});
+    date.addEventListener('change',()=>{custom=null;if(period.value==='custom')period.value='daily';customOption();refresh();});
+    period.addEventListener('change',()=>{custom=null;date.value=today;customOption();refresh();});
+    window.addEventListener('bayleaf:data-changed',refresh);await refresh();
   }
   (async()=>{try{if(screen==='menu')await menu();else if(screen==='transactions')await transactions();else if(screen==='transaction-details')await details();else if(screen==='dashboard')await dashboard();else await report();}catch(error){
     if(screen==='transaction-details'){$('.payment-columns').hidden=true;$('.receipt-actions').hidden=true;}

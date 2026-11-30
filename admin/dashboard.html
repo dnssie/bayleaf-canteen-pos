@@ -78,13 +78,13 @@
               <span
                 ><img src="../assets/icons/d773b.svg" alt="" /><time
                   data-header-date
-                  >October 31, 2026</time
+                  >—</time
                 ></span
               ><span>·</span
               ><span
                 ><img src="../assets/icons/567ec.svg" alt="" /><time
                   data-header-time
-                  >3:42 PM</time
+                  >—</time
                 ></span
               >
             </div>
@@ -93,7 +93,6 @@
                 hidden
                 type="date"
                 data-admin-date
-                value="2026-10-31"
                 aria-label="Select date"
               /><button
                 type="button"
@@ -102,7 +101,7 @@
                 aria-haspopup="dialog"
                 aria-expanded="false"
               >
-                <span data-date-label>Today · 31 Oct 2026</span
+                <span data-date-label>Choose date</span
                 ><img src="../assets/icons/3e41e.svg" alt="" />
               </button>
             </div>
@@ -111,24 +110,18 @@
         <section class="metrics" aria-label="Sales totals">
           <article class="panel metric-card">
             <p class="muted">Total Sales</p>
-            <strong data-metric="0">₱0.00</strong>
-            <p class="small muted" data-metric-note="0">
-              No completed sales today
-            </p>
+            <strong data-metric="0">—</strong>
+            <p class="small muted" data-metric-note="0"></p>
           </article>
           <article class="panel metric-card">
             <p class="muted">Total Transactions</p>
-            <strong data-metric="1">0</strong>
-            <p class="small muted" data-metric-note="1">
-              No completed transactions today
-            </p>
+            <strong data-metric="1">—</strong>
+            <p class="small muted" data-metric-note="1"></p>
           </article>
           <article class="panel metric-card">
             <p class="muted">Average Transaction</p>
-            <strong data-metric="2">₱0.00</strong>
-            <p class="small muted" data-metric-note="2">
-              Available after your first sale
-            </p>
+            <strong data-metric="2">—</strong>
+            <p class="small muted" data-metric-note="2"></p>
           </article>
         </section>
         <section class="panel admin-dashboard-chart">
@@ -146,23 +139,23 @@
             </div>
           </div>
           <hr class="divider" />
-          <div data-dashboard-chart>
+          <div data-dashboard-chart hidden>
             <div class="empty-state dashboard-sales-empty">
               <span class="empty-state__icon"
                 ><img src="../assets/icons/8e399.svg" alt=""
               /></span>
               <h3>No sales data yet</h3>
-              <p>Your sales will appear here after the first payment.</p>
+              <p>No sales in the selected period.</p>
             </div>
           </div>
         </section>
         <section class="panel admin-recent">
           <div class="row-between">
             <h2>Recent Transactions</h2>
-            <span class="small muted" data-dashboard-period-label>Today</span>
+            <span class="small muted" data-dashboard-period-label></span>
           </div>
           <hr class="divider" />
-          <div data-dashboard-recent>
+          <div data-dashboard-recent hidden>
             <div class="empty-state dashboard-transactions-empty">
               <span class="empty-state__icon"
                 ><img src="../assets/icons/1a8f7.svg" alt=""
