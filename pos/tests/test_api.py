@@ -42,8 +42,11 @@ class ApiTests(TestCase):
         self.assertEqual(short.status_code, 400)
         paid = self.post("/api/payment/", {"checkoutId": checkout["checkoutId"], "cash": 12000}).json()["transaction"]
         self.assertEqual(paid["change"], 1000)
+        next_cart = {"version": 1, "cart": [{"kind": "item", "menuId": "adobo", "quantity": 1}]}
+        self.assertEqual(self.post("/api/order/", next_cart).status_code, 200)
         again = self.post("/api/payment/", {"checkoutId": checkout["checkoutId"], "cash": 12000}).json()["transaction"]
         self.assertEqual(again["id"], paid["id"])
+        self.assertEqual(self.c.get("/api/order/").json()["order"]["cart"][0]["quantity"], 1)
         self.assertEqual(len(self.c.get("/api/transactions/").json()["transactions"]), 1)
 
     def test_pages_are_role_guarded(self):

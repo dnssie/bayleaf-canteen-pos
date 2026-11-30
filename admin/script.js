@@ -67,16 +67,20 @@
       for(const [key,text]of Object.entries(errors)){const note=$('[data-error="'+key+'"]');note.textContent=text;note.hidden=false;form.elements[key].setAttribute('aria-invalid','true');form.elements[key].closest('.field').classList.add('field--error');}
       if(Object.keys(errors).length){form.elements[Object.keys(errors)[0]].focus();return;}
       setBusy(true);
-      try{const saved=await data.saveItem(selected?.id||null,values,selected?data.signature(selected):null);await refresh();setBusy(false);close();message(saved.name+(selected?' updated.':' added.'));}
+      try{const saved=await data.saveItem(selected?.id||null,values,selected?data.signature(selected):null);setBusy(false);close();message(saved.name+(selected?' updated.':' added.'));}
       catch(error){setBusy(false);set('[data-form-error]',error.message);$('[data-form-error]').hidden=false;}
     });
     $('[data-confirm-status]').addEventListener('click',async()=>{
       if(busy||!selected)return;setBusy(true);
-      try{const saved=await data.setAvailability(selected.id,!selected.active,data.signature(selected));await refresh();setBusy(false);close();message(saved.name+(saved.active?' activated.':' deactivated.'));}
+      try{const saved=await data.setAvailability(selected.id,!selected.active,data.signature(selected));setBusy(false);close();message(saved.name+(saved.active?' activated.':' deactivated.'));}
       catch(error){setBusy(false);set('[data-confirm-error]',error.message);$('[data-confirm-error]').hidden=false;}
     });
     search.addEventListener('input',filter);category.addEventListener('change',filter);
-    window.addEventListener('bayleaf:catalog-changed',()=>refresh().catch(error=>message(error.message,true)));
+    window.addEventListener('bayleaf:catalog-changed',()=>{
+      items=window.BayleafCatalogData.refresh();
+      $('[data-add-item]').disabled=false;
+      filter();
+    });
     
     try{await refresh();}catch(error){$('[data-menu-rows]').innerHTML='';$('[data-add-item]').disabled=true;throw error;}
   }

@@ -154,8 +154,11 @@ def checkout(request, user):
 @api(methods=("POST",), roles=("cashier",))
 def payment(request, user):
     body = read_json(request)
-    receipt = services.complete_transaction(request.session.get("order"), body.get("checkoutId"), body.get("cash"), user)
-    request.session["order"] = None  # paid order is finished
+    order = request.session.get("order")
+    checkout_id = body.get("checkoutId")
+    receipt = services.complete_transaction(order, checkout_id, body.get("cash"), user)
+    if order and order.get("checkoutId") == checkout_id:
+        request.session["order"] = None
     return JsonResponse({"transaction": receipt})
 
 

@@ -21,7 +21,10 @@
   async function listMenu(){const items=await fetchMenu();replace(items);return copy(catalog);}
   async function mutate(path,body){
     const data=await demo.api(path,{method:'POST',body});
-    const items=await fetchMenu();replace(items);
+    const saved=data.item;
+    const index=catalog.findIndex(item=>item.id===saved.id);
+    if(index<0)catalog.push(saved);else catalog[index]=saved;
+    error=null;
     window.dispatchEvent(new CustomEvent('bayleaf:catalog-changed'));
     return data.item;
   }

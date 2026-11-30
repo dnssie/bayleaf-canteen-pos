@@ -12,13 +12,14 @@
   const apiBase=new URL('api/',root);
   const csrfToken=()=>{const m=document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);return m?decodeURIComponent(m[1]):'';};
   let unavailable=false;
-  function warnStorage(){
+  function warnStorage(message='Unable to save changes. Please try again or contact the administrator.'){
     unavailable=true;
     const show=()=>{
-      if(document.querySelector('[data-storage-warning]'))return;
+      const existing=document.querySelector('[data-storage-warning]');
+      if(existing){existing.textContent=message;return;}
       const note=document.createElement('p');
       note.className='app-storage-warning';note.dataset.storageWarning='';note.setAttribute('role','status');
-      note.textContent='Unable to save changes. Please try again or contact the administrator.';
+      note.textContent=message;
       document.body.append(note);
     };
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show,{once:true});else show();
@@ -50,7 +51,11 @@
     const data=await api('login/',{method:'POST',body:{role,username,password},keepSignedIn:true});
     boot.user=data.user;return data.user;
   }
-  async function logout(){try{await api('logout/',{method:'POST',keepSignedIn:true});}catch{}boot.user=null;go('index.html',true);}
+  async function logout(){
+    try{await api('logout/',{method:'POST',keepSignedIn:true});}
+    catch{warnStorage('Sign-out could not be confirmed. Please try signing out again.');return;}
+    boot.user=null;go('index.html',true);
+  }
   // The cashier's unpaid order lives in the Django session. Changes are sent (debounced, strictly in order)
   // and Django answers with the totals it calculated; see the 'bayleaf:order-synced' event.
   let orderCache=boot.order||null,timer=null,dirty=false,chain=Promise.resolve(true);

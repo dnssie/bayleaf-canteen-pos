@@ -48,7 +48,7 @@
       button.querySelector('img').src='../assets/icons/'+(button.disabled?'7eb9d':'a840d')+'.svg';
       return cash;
     }
-    input.addEventListener('input',validate);validate();input.focus({preventScroll:true});
+    input.addEventListener('input',validate);validate();
     form.addEventListener('submit',async event=>{
       event.preventDefault();if(paying)return;
       const cash=validate();if(cash===null||cash<view.total){input.focus();return;}
@@ -61,6 +61,8 @@
         window.BayleafDemo.go('cashier/payment-complete.html?id='+encodeURIComponent(receipt.id));
       }catch(error){message(error.message);paying=false;validate();}
     });
+    $('[data-screen-content]').hidden=false;
+    input.focus({preventScroll:true});
   }
   async function receipt(){
     const id=new URLSearchParams(location.search).get('id'),view=id?await data.getTransaction(id):null;
