@@ -79,17 +79,17 @@
               <span
                 ><img src="../assets/icons/d773b.svg" alt="" /><time
                   data-header-date
-                  >October 31, 2026</time
+                  >—</time
                 ></span
               ><span>·</span
               ><span
                 ><img src="../assets/icons/567ec.svg" alt="" /><time
                   data-header-time
-                  >3:42 PM</time
+                  >—</time
                 ></span
               >
             </div>
-            <button type="button" class="btn" data-export-csv>
+            <button type="button" class="btn" data-export-csv disabled>
               <img src="../assets/icons/6a7c5.svg" alt="" />Export CSV
             </button>
           </div>
@@ -119,7 +119,6 @@
               hidden
               type="date"
               data-admin-date
-              value="2026-10-31"
               aria-label="Select date"
             /><button
               type="button"
@@ -128,7 +127,7 @@
               aria-haspopup="dialog"
               aria-expanded="false"
             >
-              <span data-date-label>31 Oct 2026</span
+              <span data-date-label>Choose date</span
               ><img src="../assets/icons/3e41e.svg" alt="" />
             </button>
           </div>
@@ -136,21 +135,21 @@
         <section class="metrics" aria-label="Sales totals">
           <article class="panel metric-card">
             <p class="muted">Total Sales</p>
-            <strong data-metric="0">₱550.00</strong>
+            <strong data-metric="0">—</strong>
             <p class="small muted" data-metric-note="0">
               Net sales after discounts
             </p>
           </article>
           <article class="panel metric-card">
             <p class="muted">Total Transactions</p>
-            <strong data-metric="1">5</strong>
+            <strong data-metric="1">—</strong>
             <p class="small muted" data-metric-note="1">
               Completed cash payments
             </p>
           </article>
           <article class="panel metric-card">
             <p class="muted">Average Transaction</p>
-            <strong data-metric="2">₱110.00</strong>
+            <strong data-metric="2">—</strong>
             <p class="small muted" data-metric-note="2">
               Average per transaction
             </p>
@@ -158,13 +157,13 @@
         </section>
         <section class="panel report-daily">
           <div class="row-between daily-summary-heading">
-            <h2 data-report-heading>Sales summary · 31 Oct 2026</h2>
+            <h2 data-report-heading>Sales summary</h2>
             <div class="daily-summary-metrics">
-              <span>Gross Sales: <strong data-gross>₱550.00</strong></span
-              ><span>Discounts: <strong data-discounts>₱0.00</strong></span
+              <span>Gross Sales: <strong data-gross>—</strong></span
+              ><span>Discounts: <strong data-discounts>—</strong></span
               ><span
                 >Net Sales:
-                <strong class="olive" data-net>₱550.00</strong></span
+                <strong class="olive" data-net>—</strong></span
               >
             </div>
           </div>
@@ -182,43 +181,7 @@
                   <th scope="col">ACTION</th>
                 </tr>
               </thead>
-              <tbody data-transaction-rows>
-                <tr>
-                  <td>BL-20261031-001</td>
-                  <td>31 Oct 2026 · 12:15 PM</td>
-                  <td>Mia Santos</td>
-                  <td>₱150.00</td>
-                  <td><a href="transaction-details.html">View details</a></td>
-                </tr>
-                <tr>
-                  <td>BL-20261031-002</td>
-                  <td>31 Oct 2026 · 12:22 PM</td>
-                  <td>Mia Santos</td>
-                  <td>₱105.00</td>
-                  <td><a href="transaction-details.html">View details</a></td>
-                </tr>
-                <tr>
-                  <td>BL-20261031-003</td>
-                  <td>31 Oct 2026 · 12:30 PM</td>
-                  <td>Mia Santos</td>
-                  <td>₱70.00</td>
-                  <td><a href="transaction-details.html">View details</a></td>
-                </tr>
-                <tr>
-                  <td>BL-20261031-004</td>
-                  <td>31 Oct 2026 · 12:38 PM</td>
-                  <td>Mia Santos</td>
-                  <td>₱90.00</td>
-                  <td><a href="transaction-details.html">View details</a></td>
-                </tr>
-                <tr>
-                  <td>BL-20261031-005</td>
-                  <td>31 Oct 2026 · 12:45 PM</td>
-                  <td>Mia Santos</td>
-                  <td>₱135.00</td>
-                  <td><a href="transaction-details.html">View details</a></td>
-                </tr>
-              </tbody>
+              <tbody data-transaction-rows></tbody>
             </table>
             <div data-transaction-empty hidden>
               <div class="empty-state">

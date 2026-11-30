@@ -79,17 +79,17 @@
               <span
                 ><img src="../assets/icons/d773b.svg" alt="" /><time
                   data-header-date
-                  >October 31, 2026</time
+                  >—</time
                 ></span
               ><span>·</span
               ><span
                 ><img src="../assets/icons/567ec.svg" alt="" /><time
                   data-header-time
-                  >3:42 PM</time
+                  >—</time
                 ></span
               >
             </div>
-            <button type="button" class="btn" data-export-csv>
+            <button type="button" class="btn" data-export-csv disabled>
               <img src="../assets/icons/6a7c5.svg" alt="" />Export CSV
             </button>
           </div>
@@ -116,7 +116,6 @@
               hidden
               type="date"
               data-admin-date
-              value="2026-10-31"
               aria-label="Select date"
             /><button
               type="button"
@@ -125,7 +124,7 @@
               aria-haspopup="dialog"
               aria-expanded="false"
             >
-              <span data-date-label>October 2026</span
+              <span data-date-label>Choose date</span
               ><img src="../assets/icons/3e41e.svg" alt="" />
             </button>
           </div>
@@ -133,21 +132,21 @@
         <section class="metrics" aria-label="Sales totals">
           <article class="panel metric-card">
             <p class="muted">Total Sales</p>
-            <strong data-metric="0">₱12,600.00</strong>
+            <strong data-metric="0">—</strong>
             <p class="small muted" data-metric-note="0">
               Net sales after discounts
             </p>
           </article>
           <article class="panel metric-card">
             <p class="muted">Total Transactions</p>
-            <strong data-metric="1">113</strong>
+            <strong data-metric="1">—</strong>
             <p class="small muted" data-metric-note="1">
               Completed cash payments
             </p>
           </article>
           <article class="panel metric-card">
             <p class="muted">Average Transaction</p>
-            <strong data-metric="2">₱111.50</strong>
+            <strong data-metric="2">—</strong>
             <p class="small muted" data-metric-note="2">
               Average per transaction
             </p>
@@ -158,58 +157,23 @@
             <h2>Sales by period</h2>
             <span class="small muted">Cash sales · PHP</span>
           </div>
-          <div class="report-bars monthly-bars" data-report-bars>
-            <div class="chart-column">
-              <div class="bar-area">
-                <strong>₱2,800.00</strong
-                ><span class="sales-bar" style="height: 89px"></span>
-              </div>
-              <span class="bar-label">01–07 Oct</span
-              ><span class="muted">25 transactions</span>
-            </div>
-            <div class="chart-column">
-              <div class="bar-area">
-                <strong>₱3,150.00</strong
-                ><span class="sales-bar" style="height: 100px"></span>
-              </div>
-              <span class="bar-label">08–14 Oct</span
-              ><span class="muted">28 transactions</span>
-            </div>
-            <div class="chart-column">
-              <div class="bar-area">
-                <strong>₱3,200.00</strong
-                ><span class="sales-bar" style="height: 102px"></span>
-              </div>
-              <span class="bar-label">15–21 Oct</span
-              ><span class="muted">29 transactions</span>
-            </div>
-            <div class="chart-column">
-              <div class="bar-area">
-                <strong>₱3,450.00</strong
-                ><span class="sales-bar" style="height: 110px"></span>
-              </div>
-              <span class="bar-label">22–31 Oct</span
-              ><span class="muted">31 transactions</span>
-            </div>
-          </div>
+          <div class="report-bars monthly-bars" data-report-bars></div>
         </section>
         <section class="panel report-summary">
           <h2>Sales summary</h2>
           <div class="report-summary-values">
             <div class="payment-row">
-              <span>Gross sales</span><span data-gross>₱12,600.00</span>
+              <span>Gross sales</span><span data-gross>—</span>
             </div>
             <div class="payment-row">
-              <span>Discounts</span><span data-discounts>₱0.00</span>
+              <span>Discounts</span><span data-discounts>—</span>
             </div>
             <div class="payment-row">
-              <span>Net sales</span><span data-net>₱12,600.00</span>
+              <span>Net sales</span><span data-net>—</span>
             </div>
           </div>
           <hr class="divider" />
-          <p class="small muted" data-report-context>
-            113 transactions paid in cash · October 2026
-          </p>
+          <p class="small muted" data-report-context></p>
         </section>
         <p class="admin-message" data-admin-message role="status" hidden></p>
       </main>

@@ -91,3 +91,7 @@ Verified on isolated MySQL 8.0.46 using Python 3.12, Django 4.2.30, PyMySQL 1.2.
 Keep the existing HTML and JSON endpoints. They already support both roles and the interactive cart. This approach requires JavaScript to handle loading, errors and synchronization. Django templates could simplify initial HTML rendering and remove sample markup, but converting these screens would require reworking and retesting the controllers. Interactive ordering would still need browser code. Django REST Framework offers serializers, permission classes and a browsable API if the API grows. None of the verified flows requires that dependency or Django template tags.
 
 The local MySQL credential is machine-specific. The existing service rejected the default blank root password during this audit. Supply the correct password and database permissions before launch. This audit covered classroom use with a single Django process. The application supports cash payments, provides two seeded accounts and has no account-management screen. The classmate's exact launch method and database configuration are unknown.
+
+Dashboard and report figures appear after Django returns sales for the selected period. A dash means the figure is unavailable or still loading. Zero means the request succeeded and returned a zero value.
+
+Known performance limitation: sales summaries load the transaction history and receipt lines before filtering by date in Python. Report requests can take longer as the database grows.
